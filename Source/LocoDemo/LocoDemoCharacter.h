@@ -23,6 +23,10 @@ class ALocoDemoCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
+public:
+	ALocoDemoCharacter();	
+	
+private:
 	/** Camera boom positioning the camera behind the character */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	USpringArmComponent* CameraBoom;
@@ -48,24 +52,20 @@ protected:
 	/** Mouse Look Input Action */
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* MouseLookAction;
-
-public:
-
-	/** Constructor */
-	ALocoDemoCharacter();	
-
-protected:
-
+	
+	UPROPERTY(EditAnywhere, Category="Input")
+	UInputAction* ClimbAction;
+	
 	/** Initialize input action bindings */
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
-protected:
-
+	
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
+	
+	void OnClimbActionStarted(const FInputActionValue& Value);
 
 public:
 

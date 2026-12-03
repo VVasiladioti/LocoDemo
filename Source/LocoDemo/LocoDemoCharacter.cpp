@@ -12,6 +12,8 @@
 #include "InputActionValue.h"
 #include "LocoDemo.h"
 
+#include "DebugHelper.h"
+
 ALocoDemoCharacter::ALocoDemoCharacter()
 {
 	// Set size for collision capsule
@@ -50,6 +52,8 @@ ALocoDemoCharacter::ALocoDemoCharacter()
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
 
+
+
 void ALocoDemoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	// Set up action bindings
@@ -65,6 +69,8 @@ void ALocoDemoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ALocoDemoCharacter::Look);
+		
+		EnhancedInputComponent->BindAction(ClimbAction, ETriggerEvent::Started, this, &ALocoDemoCharacter::OnClimbActionStarted);
 	}
 	else
 	{
@@ -88,6 +94,11 @@ void ALocoDemoCharacter::Look(const FInputActionValue& Value)
 
 	// route the input
 	DoLook(LookAxisVector.X, LookAxisVector.Y);
+}
+
+void ALocoDemoCharacter::OnClimbActionStarted(const FInputActionValue& Value)
+{
+	Debug::Print("Climb Action Started");
 }
 
 void ALocoDemoCharacter::DoMove(float Right, float Forward)
