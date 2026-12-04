@@ -22,6 +22,7 @@ private:
 	void GetAirSpeed();
 	void GetShouldMove();
 	void GetIsFalling();
+	void GetIsClimbing();
 	
 	UPROPERTY()
 	TObjectPtr<ALocoDemoCharacter> LocoDemoCharacter;
@@ -40,5 +41,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	bool bIsFalling;
+	
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	bool bIsClimbing;
+	
 
 };

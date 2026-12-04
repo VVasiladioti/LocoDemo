@@ -6,6 +6,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "CustomMovementComponent.generated.h"
 
+class UAnimMontage;
+class UAnimInstance;
+
 namespace CustomMovementMode
 {
 	UENUM(BlueprintType)
@@ -21,6 +24,8 @@ class LOCODEMO_API UCustomMovementComponent : public UCharacterMovementComponent
 	GENERATED_BODY()
 	
 public:
+	virtual void BeginPlay() override;
+	
 	void ToggleClimbing(bool bEnableClimb);
 	bool IsClimbing() const;
 	FORCEINLINE FVector GetClimbableSurfaceNormal() const { return CurrentClimbableSurfaceNormal; }
@@ -48,11 +53,18 @@ private:
 	bool CheckShouldStopClimbing() const;
 	FQuat GetClimbRotation(float DeltaTime);
 	void SnapMovementToClimableSurfaces(float DeltaTime);
+	void PlayClimbMontage(UAnimMontage* MontageToPlay) const;
+
+	UFUNCTION()
+	void OnClimbMontageEnded(UAnimMontage* Montage, bool bInterrupted);
 	
 	TArray<FHitResult> ClimbableSurfacesTracedResults;
 	
 	FVector CurrentClimbableSurfaceLocation;
 	FVector CurrentClimbableSurfaceNormal;
+	
+	UPROPERTY()
+	TObjectPtr<UAnimInstance> OwningPlayerAnimInstance;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	TArray<TEnumAsByte<EObjectTypeQuery> > ClimbableSurfaceTraceTypes;
@@ -77,6 +89,9 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float DegreeDiffThreshold = 60.f;
+	
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> IdleToClimbMontage;
 	
 };
 

@@ -32,6 +32,7 @@ void ULocoDemoAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	GetAirSpeed();
 	GetShouldMove();
 	GetIsFalling();
+	GetIsClimbing();
 }
 
 void ULocoDemoAnimInstance::GetGroundSpeed()
@@ -55,4 +56,9 @@ void ULocoDemoAnimInstance::GetShouldMove()
 void ULocoDemoAnimInstance::GetIsFalling()
 {
 	bIsFalling = CustomMovementComponent->IsFalling();
+}
+
+void ULocoDemoAnimInstance::GetIsClimbing()
+{
+	bIsClimbing = CustomMovementComponent->IsClimbing();
 }

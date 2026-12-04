@@ -8,13 +8,26 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "LocoDemoCharacter.h"
 
+void UCustomMovementComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	OwningPlayerAnimInstance = CharacterOwner->GetMesh()->GetAnimInstance();
+
+	if (IsValid(OwningPlayerAnimInstance))
+	{
+		OwningPlayerAnimInstance->OnMontageEnded.AddDynamic(this, &UCustomMovementComponent::OnClimbMontageEnded);
+		OwningPlayerAnimInstance->OnMontageBlendingOut.AddDynamic(this, &UCustomMovementComponent::OnClimbMontageEnded);
+	}
+}
+
 void UCustomMovementComponent::ToggleClimbing(bool bEnableClimb)
 {
 	if (bEnableClimb) 
 	{
 		if (CanStartClimbing())
 		{
-			StartClimbing();
+			PlayClimbMontage(IdleToClimbMontage);
 		}
 	}
 	else
@@ -296,6 +309,34 @@ void UCustomMovementComponent::SnapMovementToClimableSurfaces(float DeltaTime)
 	UpdatedComponent->GetComponentQuat(),
 	true
 	);
+}
+
+void UCustomMovementComponent::PlayClimbMontage(UAnimMontage* MontageToPlay) const
+{
+	if (!MontageToPlay)
+	{
+		return;
+	}
+		
+	if(!OwningPlayerAnimInstance)
+	{
+	   return;
+	} 
+	
+	if (OwningPlayerAnimInstance->IsAnyMontagePlaying())
+	{
+		return;
+	}
+
+	OwningPlayerAnimInstance->Montage_Play(MontageToPlay);
+}
+
+void UCustomMovementComponent::OnClimbMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (Montage == IdleToClimbMontage)
+	{
+		StartClimbing();
+	}
 }
 
 void UCustomMovementComponent::ProcessClimableSurfaceInfo()
