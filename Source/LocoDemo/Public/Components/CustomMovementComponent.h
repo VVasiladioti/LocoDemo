@@ -17,8 +17,10 @@ public:
 	
 private:
 	void TraceClimbableSurfaces();
+	void TraceFromEyeHeight(float TraceDistance, float TraceStartOffset = 0.f);
 	
 	TArray<FHitResult> DoCapsuleTraceMultiByObject(const FVector& Start, const FVector& End, bool bShowDebugShape = false);
+	FHitResult DoLineTraceSingleByObject(const FVector& Start, const FVector& End, bool bShowDebugShape = false);
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	TArray<TEnumAsByte<EObjectTypeQuery> > ClimbableSurfaceTraceTypes;
@@ -28,5 +30,8 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float ClimbCapsuleTraceHalfHeight = 72.f;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	float EyeHeightTraceDistance = 100.f;
 	
 };
