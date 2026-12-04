@@ -83,11 +83,51 @@ void ALocoDemoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 
 void ALocoDemoCharacter::Move(const FInputActionValue& Value)
 {
+	if (!IsValid(CustomMovementComponent))
+	{
+		return;
+	}
+	
+	if (CustomMovementComponent->IsClimbing())
+	{
+		HandleClimbMovementInput(Value);
+	}
+	else
+	{
+		HandleGroundMovementInput(Value);
+	}
+}
+
+void ALocoDemoCharacter::HandleGroundMovementInput(const FInputActionValue& Value)
+{
 	// input is a Vector2D
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
 	// route the input
 	DoMove(MovementVector.X, MovementVector.Y);
+}
+
+void ALocoDemoCharacter::HandleClimbMovementInput(const FInputActionValue& Value)
+{
+	// input is a Vector2D
+	FVector2D MovementVector = Value.Get<FVector2D>();
+	
+	// using left-hand
+	// Forward direction in this case is moving left / right the climbing surface
+	const FVector ForwardDirection = FVector::CrossProduct(
+		-CustomMovementComponent->GetClimbableSurfaceNormal(),
+		GetActorRightVector()
+	);
+
+	// Right direction in this case is moving upwards / downwards the climbing surface
+	const FVector RightDirection = FVector::CrossProduct(
+		-CustomMovementComponent->GetClimbableSurfaceNormal(),
+		-GetActorUpVector()
+	);
+
+	// add movement 
+	AddMovementInput(ForwardDirection, MovementVector.Y);
+	AddMovementInput(RightDirection, MovementVector.X);
 }
 
 void ALocoDemoCharacter::Look(const FInputActionValue& Value)
