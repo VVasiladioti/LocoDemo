@@ -14,12 +14,7 @@ void UCustomMovementComponent::ToggleClimbing(bool bEnableClimb)
 	{
 		if (CanStartClimbing())
 		{
-			Debug::Print("Can Start Climbing");
 			StartClimbing();
-		}
-		else
-		{
-			Debug::Print("Can Not start Climbing");
 		}
 	}
 	else
@@ -116,7 +111,7 @@ bool UCustomMovementComponent::TraceClimbableSurfaces()
 	const FVector Start = UpdatedComponent->GetComponentLocation() + StartOffset;
 	const FVector End = Start + UpdatedComponent->GetForwardVector();
 	
-	ClimbableSurfacesTracedResults = DoCapsuleTraceMultiByObject(Start, End, true);
+	ClimbableSurfacesTracedResults = DoCapsuleTraceMultiByObject(Start, End);
 	
 	return !ClimbableSurfacesTracedResults.IsEmpty();
 }
@@ -270,10 +265,6 @@ bool UCustomMovementComponent::CheckShouldStopClimbing() const
 		return true;
 	}
 	
-	// FString::SanitizeFloat
-	// Converts a float string with the trailing zeros stripped For example - 1.234 will be "1.234"
-	Debug::Print(TEXT("Degree Diff: ") + FString::SanitizeFloat(DegreeDiff), FColor::Cyan,1);
-
 	return false;
 }
 
