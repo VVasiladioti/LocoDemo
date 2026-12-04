@@ -9,6 +9,7 @@
 
 class USpringArmComponent;
 class UCameraComponent;
+class UCustomMovementComponent;
 class UInputAction;
 struct FInputActionValue;
 
@@ -24,7 +25,7 @@ class ALocoDemoCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	ALocoDemoCharacter();	
+	ALocoDemoCharacter(const FObjectInitializer& ObjectInitializer);	
 	
 private:
 	/** Camera boom positioning the camera behind the character */
@@ -34,6 +35,9 @@ private:
 	/** Follow camera */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FollowCamera;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement", meta = (AllowPrivateAccess = "true"))
+	UCustomMovementComponent* CustomMovementComponent;
 	
 protected:
 
@@ -92,5 +96,7 @@ public:
 
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	
+	FORCEINLINE UCustomMovementComponent* GetCustomMovementComponent() const {return CustomMovementComponent;}
 };
 
