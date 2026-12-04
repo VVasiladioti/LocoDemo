@@ -101,7 +101,17 @@ void ALocoDemoCharacter::Look(const FInputActionValue& Value)
 
 void ALocoDemoCharacter::OnClimbActionStarted(const FInputActionValue& Value)
 {
-	Debug::Print("Climb Action Started");
+	if (IsValid(CustomMovementComponent))
+	{
+		if (!CustomMovementComponent->IsClimbing())
+		{
+			CustomMovementComponent->ToggleClimbing(true);
+		}
+		else
+		{
+			CustomMovementComponent->ToggleClimbing(false);
+		}
+	}
 }
 
 void ALocoDemoCharacter::DoMove(float Right, float Forward)
