@@ -28,11 +28,17 @@ void ULocoDemoAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		return;
 	}
 	
+	GetClimbVelocity();
 	GetGroundSpeed();
 	GetAirSpeed();
 	GetShouldMove();
 	GetIsFalling();
 	GetIsClimbing();
+}
+
+void ULocoDemoAnimInstance::GetClimbVelocity()
+{
+	ClimbVelocity = CustomMovementComponent->GetUnrotatedClimbVelocity();
 }
 
 void ULocoDemoAnimInstance::GetGroundSpeed()

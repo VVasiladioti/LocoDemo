@@ -18,6 +18,7 @@ public:
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
 private:
+	void GetClimbVelocity();
 	void GetGroundSpeed();
 	void GetAirSpeed();
 	void GetShouldMove();
@@ -30,6 +31,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<UCustomMovementComponent> CustomMovementComponent;
 
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	FVector ClimbVelocity;
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float GroundSpeed;
 	
