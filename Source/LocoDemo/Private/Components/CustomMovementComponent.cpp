@@ -260,13 +260,22 @@ void UCustomMovementComponent::PhysClimb(float deltaTime, int32 Iterations)
 		SlideAlongSurface(Adjusted, (1.f-Hit.Time), Hit.Normal, Hit, true);
 	}
 
-	if(!HasAnimRootMotion() && !CurrentRootMotion.HasOverrideVelocity() )
+	if (!HasAnimRootMotion() && !CurrentRootMotion.HasOverrideVelocity() )
 	{
 		Velocity = (UpdatedComponent->GetComponentLocation() - OldLocation) / deltaTime;
 	}
 
 	// Snap movement to climbable surfaces
 	SnapMovementToClimableSurfaces(deltaTime);
+	
+	if (CheckHasReachedLedge())
+	{
+		Debug::Print(TEXT("Ledge reached"), FColor::Green, 1);
+	}
+	else
+	{
+		Debug::Print(TEXT("Ledge not reached"), FColor::Red, 1);
+	}
 }
 
 bool UCustomMovementComponent::CheckShouldStopClimbing() const
@@ -295,7 +304,7 @@ bool UCustomMovementComponent::CheckHasReachedFloor()
 	const FVector Start = UpdatedComponent->GetComponentLocation() + StartOffset;
 	const FVector End = Start + DownVector;
 
-	TArray<FHitResult> PossibleFloorHits = DoCapsuleTraceMultiByObject(Start, End, true);
+	TArray<FHitResult> PossibleFloorHits = DoCapsuleTraceMultiByObject(Start, End);
 
 	if (!PossibleFloorHits.IsEmpty())
 	{
@@ -309,6 +318,28 @@ bool UCustomMovementComponent::CheckHasReachedFloor()
 			{
 				return true;
 			}
+		}
+	}
+	
+	return false;
+}
+
+bool UCustomMovementComponent::CheckHasReachedLedge()
+{
+	FHitResult LedgeHitResult = TraceFromEyeHeight(100.f, 50.f);
+	
+	if (!LedgeHitResult.bBlockingHit)
+	{
+		const FVector WalkableSurfaceTraceStart = LedgeHitResult.TraceEnd;
+		const FVector DownVector = -UpdatedComponent->GetUpVector();
+		const FVector WalkableSurfaceTraceEnd = WalkableSurfaceTraceStart + DownVector * 100.f;
+
+		FHitResult WalkableSurfaceHitResult =
+		DoLineTraceSingleByObject(WalkableSurfaceTraceStart, WalkableSurfaceTraceEnd);
+
+		if (WalkableSurfaceHitResult.bBlockingHit && GetUnrotatedClimbVelocity().Z > 10.f)
+		{
+			return true;
 		}
 	}
 	

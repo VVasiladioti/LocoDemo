@@ -54,8 +54,10 @@ private:
 	void ProcessClimableSurfaceInfo();
 	bool CheckShouldStopClimbing() const;
 	bool CheckHasReachedFloor();
+	bool CheckHasReachedLedge();
 	FQuat GetClimbRotation(float DeltaTime);
 	void SnapMovementToClimableSurfaces(float DeltaTime);
+	
 	void PlayClimbMontage(UAnimMontage* MontageToPlay) const;
 
 	UFUNCTION()
