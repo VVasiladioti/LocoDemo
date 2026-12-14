@@ -42,6 +42,30 @@ bool UCustomMovementComponent::IsClimbing() const
 	return (MovementMode == MOVE_Custom && CustomMovementMode == CustomMovementMode::ECustomMovementMode::MOVE_Climb);
 }
 
+float UCustomMovementComponent::GetMaxSpeed() const
+{
+	if (IsClimbing())
+	{
+		return MaxClimbSpeed;
+	}
+	else
+	{
+		return Super::GetMaxSpeed();
+	}
+}
+
+float UCustomMovementComponent::GetMaxAcceleration() const
+{
+	if (IsClimbing())
+	{
+		return MaxClimbAcceleration;
+	}
+	else
+	{
+		return Super::GetMaxAcceleration();
+	}
+}
+
 FVector UCustomMovementComponent::GetUnrotatedClimbVelocity() const
 {
 	return UKismetMathLibrary::Quat_UnrotateVector(UpdatedComponent->GetComponentQuat(), Velocity);
@@ -78,30 +102,6 @@ void UCustomMovementComponent::PhysCustom(float deltaTime, int32 Iterations)
 	}
 	
 	Super::PhysCustom(deltaTime, Iterations);
-}
-
-float UCustomMovementComponent::GetMaxSpeed() const
-{
-	if (IsClimbing())
-	{
-		return MaxClimbSpeed;
-	}
-	else
-	{
-		return Super::GetMaxSpeed();
-	}
-}
-
-float UCustomMovementComponent::GetMaxAcceleration() const
-{
-	if (IsClimbing())
-	{
-		return MaxClimbAcceleration;
-	}
-	else
-	{
-		return Super::GetMaxAcceleration();
-	}
 }
 
 bool UCustomMovementComponent::CanStartClimbing()
@@ -229,9 +229,9 @@ void UCustomMovementComponent::PhysClimb(float deltaTime, int32 Iterations)
 	// Process all the climbable surfaces info
 	TraceClimbableSurfaces();
 	ProcessClimableSurfaceInfo();
-
+	
 	//Check if we should stop climbing
-	if (CheckShouldStopClimbing())
+	if (CheckShouldStopClimbing() || CheckHasReachedFloor())
 	{
 		StopClimbing();
 	}
@@ -282,6 +282,34 @@ bool UCustomMovementComponent::CheckShouldStopClimbing() const
 	if (DegreeDiff <= DegreeDiffThreshold)
 	{
 		return true;
+	}
+	
+	return false;
+}
+
+bool UCustomMovementComponent::CheckHasReachedFloor()
+{
+	const FVector DownVector = -UpdatedComponent->GetUpVector();
+	const FVector StartOffset = DownVector * 50.f;
+
+	const FVector Start = UpdatedComponent->GetComponentLocation() + StartOffset;
+	const FVector End = Start + DownVector;
+
+	TArray<FHitResult> PossibleFloorHits = DoCapsuleTraceMultiByObject(Start, End, true);
+
+	if (!PossibleFloorHits.IsEmpty())
+	{
+		for (const FHitResult& PossibleFloorHit : PossibleFloorHits)
+		{	
+			const bool bFloorReached =
+			FVector::Parallel(-PossibleFloorHit.ImpactNormal,FVector::UpVector) &&
+			GetUnrotatedClimbVelocity().Z < -10.f;
+
+			if (bFloorReached)
+			{
+				return true;
+			}
+		}
 	}
 	
 	return false;

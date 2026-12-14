@@ -28,14 +28,15 @@ public:
 	
 	void ToggleClimbing(bool bEnableClimb);
 	bool IsClimbing() const;
+	virtual float GetMaxSpeed() const override;
+	virtual float GetMaxAcceleration() const override;
 	FORCEINLINE FVector GetClimbableSurfaceNormal() const { return CurrentClimbableSurfaceNormal; }
 	FVector GetUnrotatedClimbVelocity() const;
 	
 protected:
 	virtual void OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode) override;
 	virtual void PhysCustom(float deltaTime, int32 Iterations) override;
-	virtual float GetMaxSpeed() const override;
-	virtual float GetMaxAcceleration() const override;
+	
 	
 private:
 	bool CanStartClimbing();
@@ -52,6 +53,7 @@ private:
 	void PhysClimb(float deltaTime, int32 Iterations);
 	void ProcessClimableSurfaceInfo();
 	bool CheckShouldStopClimbing() const;
+	bool CheckHasReachedFloor();
 	FQuat GetClimbRotation(float DeltaTime);
 	void SnapMovementToClimableSurfaces(float DeltaTime);
 	void PlayClimbMontage(UAnimMontage* MontageToPlay) const;
