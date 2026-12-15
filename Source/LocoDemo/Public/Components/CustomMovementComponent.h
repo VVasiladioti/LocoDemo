@@ -41,6 +41,7 @@ protected:
 	
 private:
 	bool CanStartClimbing();
+	bool CanClimbDownLedge();
 	bool TraceClimbableSurfaces();
 	FHitResult TraceFromEyeHeight(float TraceDistance, float TraceStartOffset = 0.f);
 	
@@ -87,19 +88,28 @@ private:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float MaxBreakClimbDeceleration = 400.f;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float MaxClimbSpeed = 100.f;
 
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float MaxClimbAcceleration = 300.f;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float DegreeDiffThreshold = 60.f;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	float ClimbDownWalkableSurfaceTraceOffset = 50.f;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
+	float ClimbDownLedgeTraceOffset = 50.f;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> IdleToClimbMontage;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> ClimbToTopMontage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> ClimbDownLedgeMontage;
 };
 
