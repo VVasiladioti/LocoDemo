@@ -32,6 +32,7 @@ public:
 	virtual float GetMaxAcceleration() const override;
 	FORCEINLINE FVector GetClimbableSurfaceNormal() const { return CurrentClimbableSurfaceNormal; }
 	FVector GetUnrotatedClimbVelocity() const;
+	virtual FVector ConstrainAnimRootMotionVelocity(const FVector& RootMotionVelocity, const FVector& CurrentVelocity) const override;
 	
 protected:
 	virtual void OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode) override;
@@ -98,5 +99,7 @@ private:
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> IdleToClimbMontage;
 	
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> ClimbToTopMontage;
 };
 

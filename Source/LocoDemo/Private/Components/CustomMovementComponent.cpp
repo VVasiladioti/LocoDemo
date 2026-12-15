@@ -71,6 +71,20 @@ FVector UCustomMovementComponent::GetUnrotatedClimbVelocity() const
 	return UKismetMathLibrary::Quat_UnrotateVector(UpdatedComponent->GetComponentQuat(), Velocity);
 }
 
+FVector UCustomMovementComponent::ConstrainAnimRootMotionVelocity(const FVector& RootMotionVelocity, const FVector& CurrentVelocity) const
+{
+	const bool bIsPlayingRMMontage = IsFalling() && OwningPlayerAnimInstance && OwningPlayerAnimInstance->IsAnyMontagePlaying();
+
+	if (bIsPlayingRMMontage)
+	{
+		return RootMotionVelocity;
+	}
+	else
+	{
+		return Super::ConstrainAnimRootMotionVelocity(RootMotionVelocity, CurrentVelocity);
+	}
+}
+
 void UCustomMovementComponent::OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode)
 {
 	if (IsClimbing())
@@ -270,11 +284,7 @@ void UCustomMovementComponent::PhysClimb(float deltaTime, int32 Iterations)
 	
 	if (CheckHasReachedLedge())
 	{
-		Debug::Print(TEXT("Ledge reached"), FColor::Green, 1);
-	}
-	else
-	{
-		Debug::Print(TEXT("Ledge not reached"), FColor::Red, 1);
+		PlayClimbMontage(ClimbToTopMontage);
 	}
 }
 
@@ -326,7 +336,7 @@ bool UCustomMovementComponent::CheckHasReachedFloor()
 
 bool UCustomMovementComponent::CheckHasReachedLedge()
 {
-	FHitResult LedgeHitResult = TraceFromEyeHeight(100.f, 50.f);
+	FHitResult LedgeHitResult = TraceFromEyeHeight(100.f, 30.f);
 	
 	if (!LedgeHitResult.bBlockingHit)
 	{
@@ -383,7 +393,7 @@ void UCustomMovementComponent::PlayClimbMontage(UAnimMontage* MontageToPlay) con
 		return;
 	}
 		
-	if(!OwningPlayerAnimInstance)
+	if (!OwningPlayerAnimInstance)
 	{
 	   return;
 	} 
@@ -401,6 +411,10 @@ void UCustomMovementComponent::OnClimbMontageEnded(UAnimMontage* Montage, bool b
 	if (Montage == IdleToClimbMontage)
 	{
 		StartClimbing();
+	}
+	else
+	{
+		SetMovementMode(MOVE_Walking);
 	}
 }
 
