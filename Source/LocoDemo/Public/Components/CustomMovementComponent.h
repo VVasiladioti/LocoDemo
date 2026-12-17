@@ -8,6 +8,7 @@
 
 class UAnimMontage;
 class UAnimInstance;
+class ALocoDemoCharacter;
 
 namespace CustomMovementMode
 {
@@ -60,10 +61,15 @@ private:
 	FQuat GetClimbRotation(float DeltaTime);
 	void SnapMovementToClimableSurfaces(float DeltaTime);
 	
-	void PlayClimbMontage(UAnimMontage* MontageToPlay) const;
+	bool CanStartVaulting(FVector& OutVaultStartPosition,FVector& OutVaultLandPosition);
+	void TryStartVaulting();
+	
+	void PlayCustomMovementMontage(UAnimMontage* MontageToPlay) const;
 
 	UFUNCTION()
 	void OnClimbMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+	
+	void SetMotionWarpTarget(const FName& InWarpTargetName,const FVector& InTargetPosition);
 	
 	TArray<FHitResult> ClimbableSurfacesTracedResults;
 	
@@ -72,6 +78,9 @@ private:
 	
 	UPROPERTY()
 	TObjectPtr<UAnimInstance> OwningPlayerAnimInstance;
+	
+	UPROPERTY()
+	TObjectPtr<ALocoDemoCharacter> OwningPlayerCharacter;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	TArray<TEnumAsByte<EObjectTypeQuery> > ClimbableSurfaceTraceTypes;
@@ -103,6 +112,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing", meta = (AllowPrivateAccess = "true"))
 	float ClimbDownLedgeTraceOffset = 50.f;
 	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Vaulting", meta = (AllowPrivateAccess = "true"))
+	int NumVaultLineTraces = 5;
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> IdleToClimbMontage;
 	
@@ -111,5 +123,8 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> ClimbDownLedgeMontage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Vaulting|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> VaultingMontage;
 };
 

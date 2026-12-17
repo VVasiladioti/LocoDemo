@@ -8,6 +8,7 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "LocoDemoCharacter.h"
+#include "MotionWarpingComponent.h"
 
 void UCustomMovementComponent::BeginPlay()
 {
@@ -20,6 +21,8 @@ void UCustomMovementComponent::BeginPlay()
 		OwningPlayerAnimInstance->OnMontageEnded.AddDynamic(this, &UCustomMovementComponent::OnClimbMontageEnded);
 		OwningPlayerAnimInstance->OnMontageBlendingOut.AddDynamic(this, &UCustomMovementComponent::OnClimbMontageEnded);
 	}
+	
+	OwningPlayerCharacter = Cast<ALocoDemoCharacter>(CharacterOwner);
 }
 
 void UCustomMovementComponent::ToggleClimbing(bool bEnableClimb)
@@ -28,11 +31,15 @@ void UCustomMovementComponent::ToggleClimbing(bool bEnableClimb)
 	{
 		if (CanStartClimbing())
 		{
-			PlayClimbMontage(IdleToClimbMontage);
+			PlayCustomMovementMontage(IdleToClimbMontage);
 		}
 		else if (CanClimbDownLedge())
 		{
-			PlayClimbMontage(ClimbDownLedgeMontage);;
+			PlayCustomMovementMontage(ClimbDownLedgeMontage);;
+		}
+		else
+		{
+			TryStartVaulting();
 		}
 	}
 	else
@@ -317,7 +324,7 @@ void UCustomMovementComponent::PhysClimb(float deltaTime, int32 Iterations)
 	
 	if (CheckHasReachedLedge())
 	{
-		PlayClimbMontage(ClimbToTopMontage);
+		PlayCustomMovementMontage(ClimbToTopMontage);
 	}
 }
 
@@ -419,7 +426,66 @@ void UCustomMovementComponent::SnapMovementToClimableSurfaces(float DeltaTime)
 	);
 }
 
-void UCustomMovementComponent::PlayClimbMontage(UAnimMontage* MontageToPlay) const
+bool UCustomMovementComponent::CanStartVaulting(FVector& OutVaultStartPosition, FVector& OutVaultLandPosition)
+{
+	if (IsFalling())
+	{
+		return false;
+	}
+	
+	OutVaultStartPosition = FVector::ZeroVector;
+	OutVaultLandPosition = FVector::ZeroVector;
+
+	const FVector ComponentLocation = UpdatedComponent->GetComponentLocation();
+	const FVector ComponentForward = UpdatedComponent->GetForwardVector();
+	const FVector UpVector = UpdatedComponent->GetUpVector();
+	const FVector DownVector = -UpVector;
+
+	for (int32 i = 0; i < NumVaultLineTraces; i++)
+	{
+		const FVector Start = ComponentLocation + UpVector * 100.f + ComponentForward * 100.f * (i + 1);
+		const FVector End = Start + DownVector * 100.f * (i + 1);
+
+		const FHitResult VaultTraceHit = DoLineTraceSingleByObject(Start, End,true,true);
+
+		if (i == 0 && VaultTraceHit.bBlockingHit)
+		{
+			OutVaultStartPosition = VaultTraceHit.ImpactPoint;
+		}
+
+		if (i == NumVaultLineTraces - 1 && VaultTraceHit.bBlockingHit)
+		{
+			OutVaultLandPosition = VaultTraceHit.ImpactPoint;
+		}
+	}
+
+	if (OutVaultStartPosition != FVector::ZeroVector && OutVaultLandPosition != FVector::ZeroVector)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+void UCustomMovementComponent::TryStartVaulting()
+{
+	FVector VaultStartPosition;
+	FVector VaultLandPosition;
+
+	if (CanStartVaulting(VaultStartPosition,VaultLandPosition))
+	{
+		SetMotionWarpTarget(FName("VaultStartPoint"), VaultStartPosition);
+		SetMotionWarpTarget(FName("VaultLandPoint"), VaultLandPosition);
+		
+		// sets the movement mode to climb and ignores gravity
+		StartClimbing();
+		PlayCustomMovementMontage(VaultingMontage);
+	}
+}
+
+void UCustomMovementComponent::PlayCustomMovementMontage(UAnimMontage* MontageToPlay) const
 {
 	if (!MontageToPlay)
 	{
@@ -447,10 +513,20 @@ void UCustomMovementComponent::OnClimbMontageEnded(UAnimMontage* Montage, bool b
 		StopMovementImmediately();
 	}
 	
-	if (Montage == ClimbToTopMontage)
+	if (Montage == ClimbToTopMontage || Montage == VaultingMontage)
 	{
 		SetMovementMode(MOVE_Walking);
 	}
+}
+
+void UCustomMovementComponent::SetMotionWarpTarget(const FName& InWarpTargetName, const FVector& InTargetPosition)
+{
+	if (!OwningPlayerCharacter)
+	{
+		return;
+	}
+	
+	OwningPlayerCharacter->GetMotionWarpingComponent()->AddOrUpdateWarpTargetFromLocation(InWarpTargetName, InTargetPosition);
 }
 
 void UCustomMovementComponent::ProcessClimableSurfaceInfo()
