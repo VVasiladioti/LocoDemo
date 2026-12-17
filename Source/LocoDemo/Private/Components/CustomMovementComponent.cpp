@@ -53,6 +53,28 @@ bool UCustomMovementComponent::IsClimbing() const
 	return (MovementMode == MOVE_Custom && CustomMovementMode == CustomMovementMode::ECustomMovementMode::MOVE_Climb);
 }
 
+void UCustomMovementComponent::RequestClimbHopping()
+{
+	const FVector UnrotatedLastInputVector = UKismetMathLibrary::Quat_UnrotateVector(UpdatedComponent->GetComponentQuat(),GetLastInputVector());
+	
+	const float DotResult = FVector::DotProduct(UnrotatedLastInputVector.GetSafeNormal(), FVector::UpVector);
+
+	Debug::Print(TEXT("Dot result: ") + FString::SanitizeFloat(DotResult));
+	
+	if (DotResult >= 0.9f)
+	{
+		Debug::Print(TEXT("Hop Up"));
+	}
+	else if (DotResult <= -0.9f)
+	{
+		Debug::Print(TEXT("Hop Down"));
+	}
+	else
+	{
+		Debug::Print(TEXT("Invalid Input Range"));
+	}
+}
+
 float UCustomMovementComponent::GetMaxSpeed() const
 {
 	if (IsClimbing())
@@ -102,6 +124,8 @@ void UCustomMovementComponent::OnMovementModeChanged(EMovementMode PreviousMovem
 	{
 		bOrientRotationToMovement = false;
 		CharacterOwner->GetCapsuleComponent()->SetCapsuleHalfHeight(48.f);
+		
+		OnEnterClimbStateDelegate.ExecuteIfBound();
 	}
 
 	if (PreviousMovementMode == MOVE_Custom && PreviousCustomMode == CustomMovementMode::ECustomMovementMode::MOVE_Climb)
@@ -114,6 +138,8 @@ void UCustomMovementComponent::OnMovementModeChanged(EMovementMode PreviousMovem
 		UpdatedComponent->SetRelativeRotation(CleanStandRotation);
 		
 		StopMovementImmediately();
+		
+		OnExitClimbStateDelegate.ExecuteIfBound();
 	}
 
 	Super::OnMovementModeChanged(PreviousMovementMode, PreviousCustomMode);
@@ -446,7 +472,7 @@ bool UCustomMovementComponent::CanStartVaulting(FVector& OutVaultStartPosition, 
 		const FVector Start = ComponentLocation + UpVector * 100.f + ComponentForward * 100.f * (i + 1);
 		const FVector End = Start + DownVector * 100.f * (i + 1);
 
-		const FHitResult VaultTraceHit = DoLineTraceSingleByObject(Start, End,true,true);
+		const FHitResult VaultTraceHit = DoLineTraceSingleByObject(Start, End);
 
 		if (i == 0 && VaultTraceHit.bBlockingHit)
 		{

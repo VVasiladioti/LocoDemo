@@ -9,6 +9,28 @@
 #include "LocoDemo.h"
 #include "Widgets/Input/SVirtualJoystick.h"
 
+void ALocoDemoPlayerController::AddInputMappingContext(const FName ContextNameToAdd, int32 InPriority)
+{
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		if (UInputMappingContext* ContextToAdd = GetUInputMappingContextByName(ContextNameToAdd))
+		{
+		   Subsystem->AddMappingContext(ContextToAdd, InPriority);
+		}
+	}
+}
+
+void ALocoDemoPlayerController::RemoveInputMappingContext(const FName ContextNameToRemove)
+{
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		if (UInputMappingContext* ContextToRemove = GetUInputMappingContextByName(ContextNameToRemove))
+		{
+		   Subsystem->RemoveMappingContext(ContextToRemove);
+		}
+	}
+}
+
 void ALocoDemoPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
@@ -43,11 +65,17 @@ void ALocoDemoPlayerController::SetupInputComponent()
 		// Add Input Mapping Contexts
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
 		{
-			for (UInputMappingContext* CurrentContext : DefaultMappingContexts)
+			/*for (UInputMappingContext* CurrentContext : DefaultMappingContexts)
 			{
 				Subsystem->AddMappingContext(CurrentContext, 0);
-			}
+			}*/
 
+			// Only register the default input mapping which is the first one in the array
+			if (!DefaultMappingContexts.IsEmpty())
+			{
+				Subsystem->AddMappingContext(DefaultMappingContexts[0], 0);
+			}
+			
 			// only add these IMCs if we're not using mobile touch input
 			if (!ShouldUseTouchControls())
 			{
@@ -64,4 +92,17 @@ bool ALocoDemoPlayerController::ShouldUseTouchControls() const
 {
 	// are we on a mobile platform? Should we force touch?
 	return SVirtualJoystick::ShouldDisplayTouchInterface() || bForceTouchControls;
+}
+
+UInputMappingContext* ALocoDemoPlayerController::GetUInputMappingContextByName(const FName InName)
+{
+	for (UInputMappingContext* Context : DefaultMappingContexts)
+	{
+		if (Context->ContextDescription.ToString() == InName)
+		{
+			return Context;		
+		}
+	}
+	
+	return nullptr;
 }

@@ -26,7 +26,8 @@ class ALocoDemoCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	ALocoDemoCharacter(const FObjectInitializer& ObjectInitializer);	
+	ALocoDemoCharacter(const FObjectInitializer& ObjectInitializer);
+	virtual void BeginPlay() override;
 	
 private:
 	/** Camera boom positioning the camera behind the character */
@@ -43,6 +44,9 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement", meta = (AllowPrivateAccess = "true"))
 	UMotionWarpingComponent* MotionWarpingComponent;
 	
+	void OnPlayerEnterClimbState();
+	void OnPlayerExitClimbState();
+	
 protected:
 
 	/** Jump Input Action */
@@ -52,6 +56,9 @@ protected:
 	/** Move Input Action */
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* MoveAction;
+	
+	UPROPERTY(EditAnywhere, Category="Input")
+	UInputAction* ClimbMoveAction;
 
 	/** Look Input Action */
 	UPROPERTY(EditAnywhere, Category="Input")
@@ -64,12 +71,12 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* ClimbAction;
 	
+	UPROPERTY(EditAnywhere, Category="Input")
+	UInputAction* ClimbHopAction;
+	
 	/** Initialize input action bindings */
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
-	/** Called for movement input */
-	void Move(const FInputActionValue& Value);
-
 	void HandleGroundMovementInput(const FInputActionValue& Value);
 	void HandleClimbMovementInput(const FInputActionValue& Value);
 	
@@ -77,6 +84,8 @@ protected:
 	void Look(const FInputActionValue& Value);
 	
 	void OnClimbActionStarted(const FInputActionValue& Value);
+	
+	void OnClimbHopActionStarted(const FInputActionValue& Value);
 
 public:
 
@@ -95,9 +104,7 @@ public:
 	/** Handles jump pressed inputs from either controls or UI interfaces */
 	UFUNCTION(BlueprintCallable, Category="Input")
 	virtual void DoJumpEnd();
-
-public:
-
+	
 	/** Returns CameraBoom subobject **/
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 

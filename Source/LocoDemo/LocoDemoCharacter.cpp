@@ -11,6 +11,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "LocoDemo.h"
+#include "LocoDemoPlayerController.h"
 #include "MotionWarpingComponent.h"
 
 #include "DebugHelper.h"
@@ -58,7 +59,36 @@ ALocoDemoCharacter::ALocoDemoCharacter(const FObjectInitializer& ObjectInitializ
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
 
+void ALocoDemoCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	if (CustomMovementComponent)
+	{
+		CustomMovementComponent->OnEnterClimbStateDelegate.BindUObject(this, &ALocoDemoCharacter::OnPlayerEnterClimbState);
+		CustomMovementComponent->OnExitClimbStateDelegate.BindUObject(this, &ALocoDemoCharacter::OnPlayerExitClimbState);
+	}
+}
 
+void ALocoDemoCharacter::OnPlayerEnterClimbState()
+{
+	ALocoDemoPlayerController* PlayerController = Cast<ALocoDemoPlayerController>(GetController()); 
+	
+	if (PlayerController)
+	{
+		PlayerController->AddInputMappingContext("Climbing", 1);
+	}
+}
+
+void ALocoDemoCharacter::OnPlayerExitClimbState()
+{
+	ALocoDemoPlayerController* PlayerController = Cast<ALocoDemoPlayerController>(GetController()); 
+	
+	if (PlayerController)
+	{
+		PlayerController->RemoveInputMappingContext("Climbing");
+	}
+}
 
 void ALocoDemoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
@@ -70,34 +100,20 @@ void ALocoDemoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
 
 		// Moving
-		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ALocoDemoCharacter::Move);
+		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ALocoDemoCharacter::HandleGroundMovementInput);
+		EnhancedInputComponent->BindAction(ClimbMoveAction, ETriggerEvent::Triggered, this, &ALocoDemoCharacter::HandleClimbMovementInput);
+		
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &ALocoDemoCharacter::Look);
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ALocoDemoCharacter::Look);
 		
 		EnhancedInputComponent->BindAction(ClimbAction, ETriggerEvent::Started, this, &ALocoDemoCharacter::OnClimbActionStarted);
+		EnhancedInputComponent->BindAction(ClimbHopAction, ETriggerEvent::Started, this, &ALocoDemoCharacter::OnClimbHopActionStarted);
 	}
 	else
 	{
 		UE_LOG(LogLocoDemo, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
-	}
-}
-
-void ALocoDemoCharacter::Move(const FInputActionValue& Value)
-{
-	if (!IsValid(CustomMovementComponent))
-	{
-		return;
-	}
-	
-	if (CustomMovementComponent->IsClimbing())
-	{
-		HandleClimbMovementInput(Value);
-	}
-	else
-	{
-		HandleGroundMovementInput(Value);
 	}
 }
 
@@ -154,6 +170,14 @@ void ALocoDemoCharacter::OnClimbActionStarted(const FInputActionValue& Value)
 		{
 			CustomMovementComponent->ToggleClimbing(false);
 		}
+	}
+}
+
+void ALocoDemoCharacter::OnClimbHopActionStarted(const FInputActionValue& Value)
+{
+	if (IsValid(CustomMovementComponent))
+	{
+		CustomMovementComponent->RequestClimbHopping();
 	}
 }
 

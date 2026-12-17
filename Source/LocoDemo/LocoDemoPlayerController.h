@@ -18,6 +18,10 @@ class ALocoDemoPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 	
+public:
+	void AddInputMappingContext(const FName ContextNameToAdd, int32 InPriority);
+	void RemoveInputMappingContext(const FName ContextNameToRemove);
+
 protected:
 
 	/** Input Mapping Contexts */
@@ -49,4 +53,6 @@ protected:
 	/** Returns true if the player should use UMG touch controls */
 	bool ShouldUseTouchControls() const;
 
+	UInputMappingContext* GetUInputMappingContextByName(const FName InName);
+	
 };
