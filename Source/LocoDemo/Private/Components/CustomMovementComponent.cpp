@@ -71,7 +71,21 @@ void UCustomMovementComponent::RequestClimbHopping()
 	}
 	else
 	{
-		Debug::Print(TEXT("Invalid Input Range"));
+		// left or right
+		const float rightDotResult = FVector::DotProduct(UnrotatedLastInputVector.GetSafeNormal(), FVector::RightVector);
+		
+		Debug::Print(TEXT("New Dot result: ") + FString::SanitizeFloat(rightDotResult));
+		
+		if (rightDotResult < 0.f)
+		{
+			Debug::Print(TEXT("Left"));
+			HandleClimbHop(CustomMovementMode::EClimbHopDirection::Left);
+		}
+		else if (rightDotResult >= 0.f)
+		{
+			Debug::Print(TEXT("Right"));
+			HandleClimbHop(CustomMovementMode::EClimbHopDirection::Right);
+		}
 	}
 }
 
@@ -215,10 +229,12 @@ bool UCustomMovementComponent::TraceClimbableSurfaces()
 	return !ClimbableSurfacesTracedResults.IsEmpty();
 }
 
-FHitResult UCustomMovementComponent::TraceFromEyeHeight(float TraceDistance, float TraceStartOffset, bool bShowDebugShape, bool bDrawPersistantShapes)
+FHitResult UCustomMovementComponent::TraceFromEyeHeight(float TraceDistance, float TraceStartOffset, bool bIsVerticalOffset, bool bShowDebugShape, bool bDrawPersistantShapes)
 {
 	const FVector ComponentLocation = UpdatedComponent->GetComponentLocation();
-	const FVector EyeHeightOffset = UpdatedComponent->GetUpVector() * (CharacterOwner->BaseEyeHeight + TraceStartOffset);
+	
+	const FVector DirectionOffset = bIsVerticalOffset ? UpdatedComponent->GetUpVector() : UpdatedComponent->GetRightVector();
+	const FVector EyeHeightOffset = DirectionOffset * (CharacterOwner->BaseEyeHeight + TraceStartOffset);
 	
 	const FVector Start = ComponentLocation + EyeHeightOffset;
 	const FVector End = Start + UpdatedComponent->GetForwardVector() * TraceDistance;
@@ -511,10 +527,10 @@ void UCustomMovementComponent::TryStartVaulting()
 	}
 }
 
-bool UCustomMovementComponent::CheckCanClimbHop(FVector& OutHopTargetPosition, float StartTraceStartOffset, float LedgeTraceStartOffset)
+bool UCustomMovementComponent::CheckCanClimbHop(FVector& OutHopTargetPosition, float StartTraceStartOffset, float LedgeTraceStartOffset, bool bIsVerticalOffset)
 {
-	const FHitResult StartHitResult = TraceFromEyeHeight(100.f, StartTraceStartOffset, true, true);
-	const FHitResult LedgeHitResult = TraceFromEyeHeight(100.f, LedgeTraceStartOffset, true,true);
+	const FHitResult StartHitResult = TraceFromEyeHeight(100.f, StartTraceStartOffset, bIsVerticalOffset,true, true);
+	const FHitResult LedgeHitResult = TraceFromEyeHeight(100.f, LedgeTraceStartOffset, bIsVerticalOffset,true,true);
 	
 	if (StartHitResult.bBlockingHit && LedgeHitResult.bBlockingHit)
 	{
@@ -529,27 +545,44 @@ void UCustomMovementComponent::HandleClimbHop(CustomMovementMode::EClimbHopDirec
 {
 	float StartTraceStartOffset = 0.0f;
 	float LedgeTraceStartOffset = 0.0f;
+	bool bIsVerticalOffset = true;
 	FName InWarpTargetName;
 	UAnimMontage* MontageToPlay = nullptr;
 	
 	switch (HopDirection)
 	{
 	case CustomMovementMode::EClimbHopDirection::Up:
-		StartTraceStartOffset = -10.f;
-		LedgeTraceStartOffset = 40.f;
+		StartTraceStartOffset = 0.f;
+		LedgeTraceStartOffset = 50.f;
+		bIsVerticalOffset = true;
 		InWarpTargetName = "HopUpTargetPoint";
 		MontageToPlay = HopUpMontage;
 		break;
 	case CustomMovementMode::EClimbHopDirection::Down:
 		StartTraceStartOffset = -300.f;
 		LedgeTraceStartOffset = -350.f;
+		bIsVerticalOffset = true;
 		InWarpTargetName = "HopDownTargetPoint";
 		MontageToPlay = HopDownMontage;
+		break;
+	case CustomMovementMode::EClimbHopDirection::Left:
+		StartTraceStartOffset = -200.f;
+		LedgeTraceStartOffset = -250.f;
+		bIsVerticalOffset = false;
+		InWarpTargetName = "HopLeftTargetPoint";
+		MontageToPlay = HopLeftMontage;
+		break;
+	case CustomMovementMode::EClimbHopDirection::Right:
+		StartTraceStartOffset = 50.f;
+		LedgeTraceStartOffset = 100.f;
+		bIsVerticalOffset = false;
+		InWarpTargetName = "HopRightTargetPoint";
+		MontageToPlay = HopRightMontage;
 		break;
 	}
 	
 	FVector HopTargetPoint;
-	if (CheckCanClimbHop(HopTargetPoint, StartTraceStartOffset, LedgeTraceStartOffset))
+	if (CheckCanClimbHop(HopTargetPoint, StartTraceStartOffset, LedgeTraceStartOffset, bIsVerticalOffset))
 	{
 		SetMotionWarpTarget(InWarpTargetName, HopTargetPoint);
 		

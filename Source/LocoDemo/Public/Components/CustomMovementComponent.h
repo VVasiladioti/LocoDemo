@@ -25,7 +25,9 @@ namespace CustomMovementMode
 	enum EClimbHopDirection : uint8
 	{
 		Up UMETA(DisplayName = "Up"),
-		Down UMETA(DisplayName = "Down")
+		Down UMETA(DisplayName = "Down"),
+		Left UMETA(DisplayName = "Left"),
+		Right UMETA(DisplayName = "Right")
 	};
 }
 
@@ -57,7 +59,7 @@ private:
 	bool CanStartClimbing();
 	bool CanClimbDownLedge();
 	bool TraceClimbableSurfaces();
-	FHitResult TraceFromEyeHeight(float TraceDistance, float TraceStartOffset = 0.f, bool bShowDebugShape = false, bool bDrawPersistantShapes = false);
+	FHitResult TraceFromEyeHeight(float TraceDistance, float TraceStartOffset = 0.f, bool bIsVerticalOffset = true, bool bShowDebugShape = false, bool bDrawPersistantShapes = false);
 	
 	TArray<FHitResult> DoCapsuleTraceMultiByObject(const FVector& Start, const FVector& End, bool bShowDebugShape = false, bool bDrawPersistantShapes = false);
 	FHitResult DoLineTraceSingleByObject(const FVector& Start, const FVector& End, bool bShowDebugShape = false, bool bDrawPersistantShapes = false);
@@ -77,7 +79,7 @@ private:
 	bool CanStartVaulting(FVector& OutVaultStartPosition,FVector& OutVaultLandPosition);
 	void TryStartVaulting();
 	
-	bool CheckCanClimbHop(FVector& OutHopTargetPosition, float StartTraceStartOffset, float LedgeTraceStartOffset);
+	bool CheckCanClimbHop(FVector& OutHopTargetPosition, float StartTraceStartOffset, float LedgeTraceStartOffset, bool bIsVerticalOffset);
 	void HandleClimbHop(CustomMovementMode::EClimbHopDirection HopDirection);
 	
 	void PlayCustomMovementMontage(UAnimMontage* MontageToPlay) const;
@@ -145,6 +147,12 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> HopDownMontage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> HopLeftMontage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> HopRightMontage;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Vaulting|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> VaultingMontage;
