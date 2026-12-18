@@ -64,6 +64,7 @@ void UCustomMovementComponent::RequestClimbHopping()
 	if (DotResult >= 0.9f)
 	{
 		Debug::Print(TEXT("Hop Up"));
+		HandleClimbHopUp();
 	}
 	else if (DotResult <= -0.9f)
 	{
@@ -215,7 +216,7 @@ bool UCustomMovementComponent::TraceClimbableSurfaces()
 	return !ClimbableSurfacesTracedResults.IsEmpty();
 }
 
-FHitResult UCustomMovementComponent::TraceFromEyeHeight(float TraceDistance, float TraceStartOffset)
+FHitResult UCustomMovementComponent::TraceFromEyeHeight(float TraceDistance, float TraceStartOffset, bool bShowDebugShape, bool bDrawPersistantShapes)
 {
 	const FVector ComponentLocation = UpdatedComponent->GetComponentLocation();
 	const FVector EyeHeightOffset = UpdatedComponent->GetUpVector() * (CharacterOwner->BaseEyeHeight + TraceStartOffset);
@@ -223,7 +224,7 @@ FHitResult UCustomMovementComponent::TraceFromEyeHeight(float TraceDistance, flo
 	const FVector Start = ComponentLocation + EyeHeightOffset;
 	const FVector End = Start + UpdatedComponent->GetForwardVector() * TraceDistance;
 
-	return DoLineTraceSingleByObject(Start, End);
+	return DoLineTraceSingleByObject(Start, End, bShowDebugShape, bDrawPersistantShapes);
 }
 
 TArray<FHitResult> UCustomMovementComponent::DoCapsuleTraceMultiByObject(const FVector& Start, const FVector& End, bool bShowDebugShape, bool bDrawPersistantShapes)
@@ -508,6 +509,31 @@ void UCustomMovementComponent::TryStartVaulting()
 		// sets the movement mode to climb and ignores gravity
 		StartClimbing();
 		PlayCustomMovementMontage(VaultingMontage);
+	}
+}
+
+bool UCustomMovementComponent::CheckCanClimbHopUp(FVector& OutHopTargetPosition)
+{
+	const FHitResult HitResult = TraceFromEyeHeight(100.f,-20.f, true, true);
+	const FHitResult LedgeHitResult = TraceFromEyeHeight(100.f,150.f, true,true);
+	
+	if (HitResult.bBlockingHit && LedgeHitResult.bBlockingHit)
+	{
+		OutHopTargetPosition = LedgeHitResult.ImpactPoint;
+		return true;
+	}
+	
+	return false;
+}
+
+void UCustomMovementComponent::HandleClimbHopUp()
+{
+	FVector HopTargetPoint;
+	if (CheckCanClimbHopUp(HopTargetPoint))
+	{
+		SetMotionWarpTarget("HopUpTargetPoint", HopTargetPoint);
+		
+		PlayCustomMovementMontage(HopUpMontage);
 	}
 }
 

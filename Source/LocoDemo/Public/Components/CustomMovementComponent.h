@@ -50,7 +50,7 @@ private:
 	bool CanStartClimbing();
 	bool CanClimbDownLedge();
 	bool TraceClimbableSurfaces();
-	FHitResult TraceFromEyeHeight(float TraceDistance, float TraceStartOffset = 0.f);
+	FHitResult TraceFromEyeHeight(float TraceDistance, float TraceStartOffset = 0.f, bool bShowDebugShape = false, bool bDrawPersistantShapes = false);
 	
 	TArray<FHitResult> DoCapsuleTraceMultiByObject(const FVector& Start, const FVector& End, bool bShowDebugShape = false, bool bDrawPersistantShapes = false);
 	FHitResult DoLineTraceSingleByObject(const FVector& Start, const FVector& End, bool bShowDebugShape = false, bool bDrawPersistantShapes = false);
@@ -69,6 +69,9 @@ private:
 	
 	bool CanStartVaulting(FVector& OutVaultStartPosition,FVector& OutVaultLandPosition);
 	void TryStartVaulting();
+	
+	bool CheckCanClimbHopUp(FVector& OutHopTargetPosition);
+	void HandleClimbHopUp();
 	
 	void PlayCustomMovementMontage(UAnimMontage* MontageToPlay) const;
 
@@ -131,6 +134,10 @@ private:
 	TObjectPtr<UAnimMontage> ClimbDownLedgeMontage;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Vaulting|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> HopUpMontage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Vaulting|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> VaultingMontage;
+	
 };
 
