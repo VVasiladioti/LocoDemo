@@ -63,12 +63,11 @@ void UCustomMovementComponent::RequestClimbHopping()
 	
 	if (DotResult >= 0.9f)
 	{
-		Debug::Print(TEXT("Hop Up"));
-		HandleClimbHopUp();
+		HandleClimbHop(CustomMovementMode::EClimbHopDirection::Up);
 	}
 	else if (DotResult <= -0.9f)
 	{
-		Debug::Print(TEXT("Hop Down"));
+		HandleClimbHop(CustomMovementMode::EClimbHopDirection::Down);
 	}
 	else
 	{
@@ -470,7 +469,7 @@ bool UCustomMovementComponent::CanStartVaulting(FVector& OutVaultStartPosition, 
 
 	for (int32 i = 0; i < NumVaultLineTraces; i++)
 	{
-		const FVector Start = ComponentLocation + UpVector * 100.f + ComponentForward * 100.f * (i + 1);
+		const FVector Start = ComponentLocation + UpVector * 80.f + ComponentForward * 100.f * (i + 1);
 		const FVector End = Start + DownVector * 100.f * (i + 1);
 
 		const FHitResult VaultTraceHit = DoLineTraceSingleByObject(Start, End);
@@ -512,12 +511,12 @@ void UCustomMovementComponent::TryStartVaulting()
 	}
 }
 
-bool UCustomMovementComponent::CheckCanClimbHopUp(FVector& OutHopTargetPosition)
+bool UCustomMovementComponent::CheckCanClimbHop(FVector& OutHopTargetPosition, float StartTraceStartOffset, float LedgeTraceStartOffset)
 {
-	const FHitResult HitResult = TraceFromEyeHeight(100.f,-20.f, true, true);
-	const FHitResult LedgeHitResult = TraceFromEyeHeight(100.f,150.f, true,true);
+	const FHitResult StartHitResult = TraceFromEyeHeight(100.f, StartTraceStartOffset, true, true);
+	const FHitResult LedgeHitResult = TraceFromEyeHeight(100.f, LedgeTraceStartOffset, true,true);
 	
-	if (HitResult.bBlockingHit && LedgeHitResult.bBlockingHit)
+	if (StartHitResult.bBlockingHit && LedgeHitResult.bBlockingHit)
 	{
 		OutHopTargetPosition = LedgeHitResult.ImpactPoint;
 		return true;
@@ -526,14 +525,35 @@ bool UCustomMovementComponent::CheckCanClimbHopUp(FVector& OutHopTargetPosition)
 	return false;
 }
 
-void UCustomMovementComponent::HandleClimbHopUp()
+void UCustomMovementComponent::HandleClimbHop(CustomMovementMode::EClimbHopDirection HopDirection)
 {
-	FVector HopTargetPoint;
-	if (CheckCanClimbHopUp(HopTargetPoint))
+	float StartTraceStartOffset = 0.0f;
+	float LedgeTraceStartOffset = 0.0f;
+	FName InWarpTargetName;
+	UAnimMontage* MontageToPlay = nullptr;
+	
+	switch (HopDirection)
 	{
-		SetMotionWarpTarget("HopUpTargetPoint", HopTargetPoint);
+	case CustomMovementMode::EClimbHopDirection::Up:
+		StartTraceStartOffset = -10.f;
+		LedgeTraceStartOffset = 40.f;
+		InWarpTargetName = "HopUpTargetPoint";
+		MontageToPlay = HopUpMontage;
+		break;
+	case CustomMovementMode::EClimbHopDirection::Down:
+		StartTraceStartOffset = -300.f;
+		LedgeTraceStartOffset = -350.f;
+		InWarpTargetName = "HopDownTargetPoint";
+		MontageToPlay = HopDownMontage;
+		break;
+	}
+	
+	FVector HopTargetPoint;
+	if (CheckCanClimbHop(HopTargetPoint, StartTraceStartOffset, LedgeTraceStartOffset))
+	{
+		SetMotionWarpTarget(InWarpTargetName, HopTargetPoint);
 		
-		PlayCustomMovementMontage(HopUpMontage);
+		PlayCustomMovementMontage(MontageToPlay);
 	}
 }
 

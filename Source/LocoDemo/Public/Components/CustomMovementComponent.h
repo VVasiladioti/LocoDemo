@@ -20,6 +20,13 @@ namespace CustomMovementMode
 	{
 		MOVE_Climb UMETA(DisplayName = "Climb Mode")
 	};
+	
+	UENUM(BlueprintType)
+	enum EClimbHopDirection : uint8
+	{
+		Up UMETA(DisplayName = "Up"),
+		Down UMETA(DisplayName = "Down")
+	};
 }
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
@@ -70,8 +77,8 @@ private:
 	bool CanStartVaulting(FVector& OutVaultStartPosition,FVector& OutVaultLandPosition);
 	void TryStartVaulting();
 	
-	bool CheckCanClimbHopUp(FVector& OutHopTargetPosition);
-	void HandleClimbHopUp();
+	bool CheckCanClimbHop(FVector& OutHopTargetPosition, float StartTraceStartOffset, float LedgeTraceStartOffset);
+	void HandleClimbHop(CustomMovementMode::EClimbHopDirection HopDirection);
 	
 	void PlayCustomMovementMontage(UAnimMontage* MontageToPlay) const;
 
@@ -133,8 +140,11 @@ private:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> ClimbDownLedgeMontage;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Vaulting|Animation", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> HopUpMontage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Climbing|Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAnimMontage> HopDownMontage;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Loco|Vaulting|Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAnimMontage> VaultingMontage;
